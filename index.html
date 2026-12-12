@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071547">
+  <title>借星 · Starborrow</title>
+  <meta name="description" content="连起两颗星，借它们之间的方向和距离，送纸飞机去月亮。每次起飞都会在原地留下一颗新星。飞一段自己的路，寄一封能玩的星笺。">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/night.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="flight.js"></script>
+  <script defer src="letter.js"></script>
+  <script defer src="music.js"></script>
+  <script defer src="sky.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 1 5 5m0-5-5 5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><path d="m3 6 9 7 9-7M3 18l6-7m12 7-6-7"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 1 6 3.5c-1.5.9-2 1.6-2 3.1" stroke-width="2"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 4-6 6 6 6m-5-6h10a7 7 0 0 1 7 7v2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 .35 5.5M4 4v6h6"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 3h4m-3 2h2"/><path stroke-width="1.25" d="m12 5 .75 2.25L15 8l-2.25.75L12 11l-.75-2.25L9 8l2.25-.75Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="m2 10 20-7-7 18-4-7zm9 4L22 3M8 13l1 6 3-3"/></symbol>
+    <symbol id="i-stamp" viewBox="0 0 24 24"><path stroke-dasharray="2 3" stroke-width="2" d="M4 2h16v20H4z"/><path d="m12 6 1.4 4.6L17 12l-3.6 1.4L12 18l-1.4-4.6L7 12l3.6-1.4Z" fill="currentColor"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0Q13 11 22 12 13 13 12 24 11 13 2 12 11 11 12 0"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  </svg>
+  <main id="game">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <header>
+      <h1 aria-label="借星 Starborrow">
+        <svg viewBox="0 0 168 88" aria-hidden="true">
+          <path stroke="#ffe6a3" stroke-width="1.1" fill="none" d="M26 46C-17 79 41 84 102 54S182 -3 121 16" />
+          <use href="#i-spark" x="130" y="5" width="23" height="23" fill="#ffe3a0"/>
+          <use href="#i-spark" x="148" y="23" width="10" height="10" fill="#fff6cc"/>
+        </svg>
+        <span>借星</span><small>Starborrow</small>
+      </h1>
+      <div class="levelInfo">
+        <button id="levels" aria-label="选择关卡">
+          <span id="chapter"></span><strong id="name"></strong><svg class="icon"><use href="#i-chevron"/></svg>
+        </button>
+        <div id="stats"></div>
+      </div>
+      <nav>
+        <button id="mail" aria-label="星笺" title="星笺"><svg class="icon"><use href="#i-mail"/></svg><span>星笺</span></button>
+        <button id="sound" aria-label="关闭声音"><svg class="icon"><use href="#i-sound"/></svg></button>
+        <button id="help" aria-label="玩法说明" title="玩法说明"><svg class="icon"><use href="#i-help"/></svg></button>
+      </nav>
+    </header>
+    <section id="board" aria-label="星图" aria-describedby="guide"></section>
+    <footer>
+      <div id="guide" aria-live="polite"></div>
+      <div class="controls">
+        <button id="undo" title="撤回 (Z)"><svg class="icon"><use href="#i-undo"/></svg>撤回</button>
+        <button id="reset" title="重来 (R)"><svg class="icon"><use href="#i-reset"/></svg><span>重来</span></button>
+        <button id="hint" title="提示 (H)"><svg class="icon"><use href="#i-hint"/></svg><span>提示</span></button>
+      </div>
+    </footer>
+    <div id="toast" role="status"></div>
+  </main>
+  <dialog id="panel" aria-labelledby="heading">
+    <button id="close" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button>
+    <div id="contents"></div>
+  </dialog>
+  <noscript>请启用 JavaScript 来玩《借星》。</noscript>
+</body>
+</html>
